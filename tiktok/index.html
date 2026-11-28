@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Post to TikTok · Pesca con Bilbo</title>
+<link rel="icon" href="../logo.png">
+<style>
+  :root { --azul:#1f4e79; --fondo:#f4f7fb; --texto:#1b2733; --suave:#5b6b7b; --borde:#d5dde6; --rosa:#fe2c55; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fondo); color:var(--texto); line-height:1.5; }
+  header { background:var(--azul); color:#fff; padding:16px; display:flex; align-items:center; gap:12px; }
+  header img { width:44px; height:44px; border-radius:50%; background:#fff; }
+  header h1 { font-size:1.2rem; margin:0; }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
+  .card { background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:20px; margin-bottom:16px; }
+  h2 { font-size:1.05rem; margin:0 0 12px; color:var(--azul); }
+  button { font:inherit; border:0; border-radius:8px; padding:10px 18px; cursor:pointer; }
+  .primario { background:var(--rosa); color:#fff; font-weight:600; }
+  .secundario { background:#e9eef4; color:var(--texto); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .cuenta { display:flex; align-items:center; gap:12px; }
+  .cuenta img { width:48px; height:48px; border-radius:50%; }
+  .grid { display:grid; grid-template-columns:minmax(0,260px) minmax(0,1fr); gap:20px; }
+  @media (max-width:720px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  video { width:100%; border-radius:10px; background:#000; aspect-ratio:9/16; }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  select, textarea { width:100%; font:inherit; padding:8px 10px; border:1px solid var(--borde); border-radius:8px; background:#fff; color:var(--texto); }
+  textarea { min-height:140px; resize:vertical; }
+  .check { display:flex; align-items:center; gap:8px; font-weight:400; margin:6px 0; }
+  .check input { width:18px; height:18px; }
+  .nota { color:var(--suave); font-size:.9rem; }
+  .aviso { background:#fff4e5; border:1px solid #f5c37a; border-radius:8px; padding:10px 12px; font-size:.92rem; }
+  .ok { background:#e8f7ee; border:1px solid #8fd1a8; border-radius:8px; padding:10px 12px; }
+  .error { background:#fdecec; border:1px solid #f0a3a3; border-radius:8px; padding:10px 12px; }
+  .acciones { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  .oculto { display:none; }
+  a { color:var(--azul); }
+</style>
+</head>
+<body>
+<header><img src="../logo.png" alt=""><h1>Pesca con Bilbo · Post to TikTok</h1></header>
+<main>
+  <div class="card" id="paso-conectar">
+    <h2>1 · TikTok account</h2>
+    <div id="sin-cuenta">
+      <p class="nota">Connect the Pesca con Bilbo TikTok account to publish our fishing videos.</p>
+      <button class="primario" id="btn-conectar">Continue with TikTok</button>
+    </div>
+    <div id="con-cuenta" class="oculto">
+      <div class="cuenta"><img id="avatar" alt=""><div><strong id="nick"></strong><div class="nota" id="usuario"></div></div></div>
+      <p class="nota" id="limite"></p>
+    </div>
+    <p id="msg-cuenta"></p>
+  </div>
+
+  <div class="card oculto" id="paso-publicar">
+    <h2>2 · Post a video</h2>
+    <div class="grid">
+      <div>
+        <video id="preview" controls playsinline></video>
+      </div>
+      <div>
+        <label for="video">Video</label>
+        <select id="video"></select>
+        <p class="nota" id="dur"></p>
+
+        <label for="caption">Caption</label>
+        <textarea id="caption" maxlength="2200"></textarea>
+
+        <label for="privacy">Who can view this video</label>
+        <select id="privacy"><option value="" disabled selected>Select privacy level</option></select>
+
+        <label>Allow users to</label>
+        <div class="check"><input type="checkbox" id="allow-comment"><span>Comment</span></div>
+        <div class="check"><input type="checkbox" id="allow-duet"><span>Duet</span></div>
+        <div class="check"><input type="checkbox" id="allow-stitch"><span>Stitch</span></div>
+
+        <label>Disclose video content</label>
+        <div class="check"><input type="checkbox" id="disclose"><span>This video promotes a brand, product or service</span></div>
+        <div id="disclose-opts" class="oculto">
+          <div class="check"><input type="checkbox" id="brand-organic"><span>Your brand — you are promoting yourself or your own business</span></div>
+          <div class="check"><input type="checkbox" id="brand-content"><span>Branded content — you are promoting another brand or a third party</span></div>
+          <p class="nota" id="disclose-label"></p>
+        </div>
+
+        <p class="nota" id="consent">By posting, you agree to TikTok's <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>.</p>
+
+        <div class="acciones">
+          <button class="primario" id="btn-publicar" disabled>Post to TikTok</button>
+          <button class="secundario" id="btn-borrador">Send to TikTok inbox as draft</button>
+        </div>
+        <p id="estado"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card oculto" id="sin-servidor">
+    <div class="error">The local publishing service of Pesca con Bilbo is not running on this computer.</div>
+  </div>
+</main>
+<script>
+const LOCAL = "http://127.0.0.1:8765";
+const $ = id => document.getElementById(id);
+const PRIV = { PUBLIC_TO_EVERYONE: "Everyone", MUTUAL_FOLLOW_FRIENDS: "Friends", FOLLOWER_OF_CREATOR: "Followers", SELF_ONLY: "Only me" };
+let creator = {}, lista = [];
+
+async function api(ruta, body) {
+  const r = await fetch(LOCAL + ruta, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const d = await r.json();
+  if (!r.ok || d.error) throw new Error(d.error || r.status);
+  return d;
+}
+
+function mostrar(el, clase, texto) { el.className = clase; el.textContent = texto; }
+
+async function conectar() {
+  const c = await api("/api/config");
+  const state = crypto.randomUUID();
+  try { sessionStorage.setItem("tt_state", state); } catch (e) {}
+  location.href = "https://www.tiktok.com/v2/auth/authorize/?" + new URLSearchParams({
+    client_key: c.client_key, scope: c.scope, response_type: "code", redirect_uri: c.redirect_uri, state });
+}
+
+function validar() {
+  const v = lista.find(x => x.id === $("video").value);
+  const max = creator.max_video_post_duration_sec || 600;
+  const durOk = !v || !v.duracion || v.duracion <= max;
+  $("dur").textContent = v ? `Duration: ${v.duracion}s (max ${max}s)` + (durOk ? "" : " — too long for this account") : "";
+  const disclose = $("disclose").checked;
+  const discloseOk = !disclose || $("brand-organic").checked || $("brand-content").checked;
+  const branded = disclose && $("brand-content").checked;
+  const selfOpt = [...$("privacy").options].find(o => o.value === "SELF_ONLY");
+  if (selfOpt) selfOpt.disabled = branded;
+  if (branded && $("privacy").value === "SELF_ONLY") $("privacy").value = "";
+  $("disclose-label").textContent = !disclose ? "" : branded ? "Your video will be labeled as 'Paid partnership'."
+    : $("brand-organic").checked ? "Your video will be labeled as 'Promotional content'." : "Select at least one option.";
+  $("consent").innerHTML = "By posting, you agree to TikTok's " + (branded ? '<a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Branded Content Policy</a> and ' : "")
+    + '<a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>.';
+  $("btn-publicar").disabled = !($("privacy").value && durOk && discloseOk && v);
+}
+
+function elegirVideo() {
+  const v = lista.find(x => x.id === $("video").value);
+  if (!v) return;
+  $("preview").src = LOCAL + "/video?id=" + encodeURIComponent(v.id);
+  $("caption").value = v.caption;
+  validar();
+}
+
+async function seguir(pid, borrador) {
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, 5000));
+    const s = await api("/api/status", { publish_id: pid });
+    if (s.status === "PUBLISH_COMPLETE") return mostrar($("estado"), "ok", "Posted. It may take a few minutes for the video to appear on the profile.");
+    if (s.status === "SEND_TO_USER_INBOX") return mostrar($("estado"), "ok", "Sent to the TikTok inbox. Open the TikTok app to edit and post it.");
+    if (s.status === "FAILED") return mostrar($("estado"), "error", "TikTok could not process the video: " + s.fail_reason);
+    mostrar($("estado"), "nota", (borrador ? "Uploading draft… " : "Processing on TikTok… ") + (s.status || ""));
+  }
+}
+
+async function enviar(borrador) {
+  $("btn-publicar").disabled = $("btn-borrador").disabled = true;
+  mostrar($("estado"), "nota", "Uploading video…");
+  try {
+    const d = await api("/api/publish", {
+      id: $("video").value, caption: $("caption").value, privacy: $("privacy").value, draft: borrador,
+      allow_comment: $("allow-comment").checked, allow_duet: $("allow-duet").checked, allow_stitch: $("allow-stitch").checked,
+      brand_organic: $("disclose").checked && $("brand-organic").checked, brand_content: $("disclose").checked && $("brand-content").checked });
+    await seguir(d.publish_id, borrador);
+  } catch (e) { mostrar($("estado"), "error", "Error: " + e.message); }
+  $("btn-borrador").disabled = false; validar();
+}
+
+async function cargarCuenta() {
+  const d = await api("/api/me");
+  creator = d.creator || {};
+  $("avatar").src = d.user.avatar_url || creator.creator_avatar_url || "../logo.png";
+  $("nick").textContent = creator.creator_nickname || d.user.display_name;
+  $("usuario").textContent = "@" + (creator.creator_username || "");
+  $("limite").textContent = `Videos can be up to ${creator.max_video_post_duration_sec}s long on this account.`;
+  $("sin-cuenta").classList.add("oculto"); $("con-cuenta").classList.remove("oculto");
+  for (const p of creator.privacy_level_options || []) $("privacy").add(new Option(PRIV[p] || p, p));
+  for (const [k, id] of [["comment_disabled", "allow-comment"], ["duet_disabled", "allow-duet"], ["stitch_disabled", "allow-stitch"]])
+    if (creator[k]) { $(id).disabled = true; $(id).parentElement.title = "Disabled in this account's TikTok settings"; $(id).parentElement.style.opacity = .5; }
+  lista = await api("/api/videos");
+  for (const v of lista) $("video").add(new Option(v.caption.split("\n")[0], v.id));
+  $("paso-publicar").classList.remove("oculto");
+  elegirVideo();
+}
+
+async function inicio() {
+  const p = new URLSearchParams(location.search);
+  try {
+    if (p.get("code")) {
+      mostrar($("msg-cuenta"), "nota", "Connecting account…");
+      await api("/api/token", { code: p.get("code") });
+      history.replaceState(null, "", location.pathname);
+      $("msg-cuenta").textContent = "";
+    }
+    const c = await api("/api/config");
+    if (c.conectado) await cargarCuenta();
+  } catch (e) {
+    if (e instanceof TypeError) $("sin-servidor").classList.remove("oculto");
+    else mostrar($("msg-cuenta"), "error", "Error: " + e.message);
+  }
+}
+
+$("btn-conectar").onclick = () => conectar().catch(() => $("sin-servidor").classList.remove("oculto"));
+$("video").onchange = elegirVideo;
+for (const id of ["privacy", "disclose", "brand-organic", "brand-content"]) $(id).onchange = () => {
+  $("disclose-opts").classList.toggle("oculto", !$("disclose").checked); validar(); };
+$("btn-publicar").onclick = () => enviar(false);
+$("btn-borrador").onclick = () => enviar(true);
+inicio();
+</script>
+</body>
+</html>

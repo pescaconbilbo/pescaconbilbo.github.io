@@ -23,6 +23,7 @@
   const p = new URLSearchParams(location.search);
   const msg = document.getElementById("msg"), box = document.getElementById("code");
   if (p.get("code")) {
+    location.replace("index.html?" + new URLSearchParams({ code: p.get("code") }));
     msg.textContent = "Autorización recibida. Ya puedes cerrar esta pestaña; la aplicación de Pesca con Bilbo completará la conexión.";
     box.textContent = p.get("code");
     box.hidden = false;
