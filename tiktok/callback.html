@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Conexión con TikTok · Pesca con Bilbo</title>
+<link rel="icon" href="../logo.png">
+<style>
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#f4f7fb; color:#1b2733; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:48px 16px; text-align:center; }
+  h1 { color:#1f4e79; }
+  code { display:block; word-break:break-all; background:#fff; border:1px solid #d5dde6; border-radius:8px; padding:12px; margin:16px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Conexión con TikTok</h1>
+<p id="msg">Procesando…</p>
+<code id="code" hidden></code>
+</main>
+<script>
+  const p = new URLSearchParams(location.search);
+  const msg = document.getElementById("msg"), box = document.getElementById("code");
+  if (p.get("code")) {
+    msg.textContent = "Autorización recibida. Ya puedes cerrar esta pestaña; la aplicación de Pesca con Bilbo completará la conexión.";
+    box.textContent = p.get("code");
+    box.hidden = false;
+  } else {
+    msg.textContent = "No se completó la autorización" + (p.get("error_description") ? ": " + p.get("error_description") : ".");
+  }
+</script>
+</body>
+</html>
